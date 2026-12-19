@@ -8,6 +8,8 @@ import org.sebsy.compta.repo.BonRepository;
 import org.sebsy.compta.repo.FournisseurRepository;
 import org.sebsy.compta.service.Conflit;
 import org.sebsy.compta.service.Introuvable;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -53,5 +55,12 @@ public class BonService {
             }
         }
         return BonDto.de(bons.save(bon));
+    }
+
+    public Page<BonDto> parFournisseur(long fournisseurId, Pageable pageable) {
+        if (!fournisseurs.existsById(fournisseurId)) {
+            throw new Introuvable("Fournisseur " + fournisseurId);
+        }
+        return bons.findByFournisseurId(fournisseurId, pageable).map(BonDto::de);
     }
 }

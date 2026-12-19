@@ -2,6 +2,7 @@ package org.sebsy.compta.web;
 
 import org.sebsy.compta.service.Conflit;
 import org.sebsy.compta.service.Introuvable;
+import org.springframework.data.core.PropertyReferenceException;
 import org.springframework.http.*;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -23,6 +24,11 @@ public class GestionErreurs extends ResponseEntityExceptionHandler {
     @ExceptionHandler(Conflit.class)
     ProblemDetail conflit(Conflit ex) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
+    }
+
+    @ExceptionHandler(PropertyReferenceException.class)
+    ProblemDetail triInconnu(PropertyReferenceException ex) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
     }
 
     @Override
