@@ -400,3 +400,46 @@ On a une requête pour les articles puis autant de requêtes qu'il y a de fourni
 - PATCH 3 -> `204`
 - GET 4 -> `200`
 
+## PROJET
+
+### Jalon 1, lire un bon
+
+> Les records `BonDto` et `LigneDto` du contrat, un `BonRepository`, un `BonService` transactionnel, la route `GET`. Le total vient de `Bon.getMontant()`.
+
+**Prédiction**
+Avant le code, `GET /api/bons/3` rend 404 « No static resource », car aucune route n'existe. Après, il doit rendre 200 avec le bon 3 et son total de 365.75.
+
+**Réponse**
+Le 404 est bien apparu au premier lancement. J'ai écrit `BonDto`, `LigneDto`, `BonRepository.findByNumero`, `BonService` et le `GET`. `numero` est un `int` dans `Bon` et n'est pas la clé primaire (`id` est un `Long`), d'où `findByNumero` et des `int` dans le DTO. Le `Bon` est converti en DTO dans la transaction, car `lignes` et `fournisseur` sont en `LAZY`.
+
+### Jalon 2, créer un bon
+
+> Le record `NouveauBon` et ses lignes, avec leurs contraintes : un fournisseur, au moins une ligne, des quantités positives. Le numéro vaut le plus grand numéro existant plus un. Les lignes passent par `Bon.ajouterLigne` ; un article d'un autre fournisseur lève `Conflit`, une `RuntimeException` comme `Introuvable`, à écrire si votre TP 04 ne l'a pas. Créez un bon depuis votre fichier `.http` et notez son numéro.
+
+**Prédiction**
+Avant le code, `POST /api/bons` rend 404. Après, il doit rendre 201 avec un en-tête `Location: /api/bons/{numero}`, le bon en `BROUILLON` et un numéro attribué par l'API.
+
+**Réponse**
+J'ai écrit `NouveauBon` et `NouvelleLigne` avec `@NotNull`, `@NotEmpty`, `@Valid` et `@Positive`. Le numéro vient de `numeroMax() + 1`. `Conflit` est levée pour un article d'un autre fournisseur. `creer` porte son propre `@Transactional`, sinon la classe en `readOnly` n'écrit rien.
+Bon créé depuis Bruno : numéro **<à remplir>**.
+
+### Jalon 3, refuser juste
+
+> Un `@RestControllerAdvice` qui traduit `Introuvable` en `404` et `Conflit` en `409`, et ajoute `champs` au `400` de la validation. Retirez alors les `@ResponseStatus` de vos exceptions. Un article présent sur deux lignes ne doit plus finir en `500` : à vous de trouver qui le refuse, et de le traduire.
+
+**Prédiction**
+Sans advice, un article présent sur deux lignes finit en 500, et les erreurs ne sortent pas en `ProblemDetail`. Avec l'advice : 404 et 409 en `application/problem+json`, et un 400 avec `champs`.
+
+**Réponse**
+`Bon.ajouterLigne` refuse le doublon avec une `IllegalStateException` (`lignes.contains(ligne)`). Je l'ai traduite en `Conflit` par un `try/catch` dans `BonService.creer`, et non par un handler global, car `valider()` et `livrer()` lèvent aussi des `IllegalStateException` pour d'autres raisons. `GestionErreurs` étend `ResponseEntityExceptionHandler` et ajoute `champs` au 400. J'ai retiré les `@ResponseStatus`.
+
+### Jalon 4, paginer
+
+> La route des bons d'un fournisseur. Configurez la sérialisation des pages en `VIA_DTO`. Un tri sur une propriété inconnue rend `400` : l'exception à traduire se lit dans le journal, package compris.
+
+**Prédiction**
+La route doit rendre 200 avec une page stable (`content` et `page`). Un tri sur une propriété inconnue ne sera pas traduit tout seul : j'attends une erreur 500.
+
+**Réponse**
+Panne rencontrée : le contexte ne démarrait plus, avec `BeanDefinitionOverrideException` sur le bean `pageableResolver`, défini à la fois par `RepositoryRestMvcConfiguration` (Spring Data REST) et `HateoasAwareSpringDataWebConfiguration` (activée par `@EnableSpringDataWebSupport`). Correction : **<ce que tu as fait>**.
+Pour le tri inconnu, le journal donne `org.springframework.data.core.PropertyReferenceException: No property 'inconnu' found for type 'Bon'`. Je la traduis en 400 dans `GestionErreurs`.
