@@ -46,7 +46,11 @@ public class BonService {
                 throw new Conflit("L'article " + article.getRef()
                         + " est vendu par un autre fournisseur");
             }
-            bon.ajouterLigne(article, l.quantite());
+            try {
+                bon.ajouterLigne(article, l.quantite());
+            } catch (IllegalStateException e) {
+                throw new Conflit("L'article " + article.getRef() + " figure sur deux lignes");
+            }
         }
         return BonDto.de(bons.save(bon));
     }

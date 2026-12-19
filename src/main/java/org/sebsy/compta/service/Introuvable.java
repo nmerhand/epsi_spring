@@ -4,7 +4,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.ResponseStatus;
 
 /** Something the client named does not exist. Translated to 404 by the web layer. */
-@ResponseStatus(HttpStatus.NOT_FOUND)
 public class Introuvable extends RuntimeException {
 
     public Introuvable(String message) {
