@@ -9,5 +9,10 @@ spring:
     hibernate:
       ddl-auto: validate
     show-sql: true
+  data:
+    rest:
+      base-path: /data
+      detection-strategy: annotated
+
 server:
   port: 8081
