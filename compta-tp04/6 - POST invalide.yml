@@ -1,0 +1,25 @@
+info:
+  name: 6 - POST invalide
+  type: http
+  seq: 6
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/articles"
+  body:
+    type: json
+    data: |-
+      {
+        "ref":"",
+        "designation":"Niveau à bulle 60 cm",
+        "prix":18.90,
+        "fournisseurId":3
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

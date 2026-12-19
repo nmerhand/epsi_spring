@@ -1,11 +1,17 @@
 package org.sebsy.compta.service;
 
+import org.sebsy.compta.domain.Article;
+import org.sebsy.compta.domain.Fournisseur;
 import org.sebsy.compta.repo.ArticleRepository;
 import org.sebsy.compta.repo.FournisseurRepository;
+import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import org.springframework.data.domain.Pageable;
 import java.util.List;
+
+import static org.sebsy.compta.service.ArticleDto.of;
 
 @Service
 @Transactional
@@ -36,4 +42,28 @@ public class CatalogueService {
                 .map(ArticleDto::of)
                 .toList();
     }
+
+    public ArticleDto trouver(Long id) {
+        return articles.findById(id)
+                .map(ArticleDto::of)
+                .orElseThrow(() -> new Introuvable("Article non trouvé"));
+    }
+
+    @Transactional(readOnly = true)
+    public Page<ArticleDto> page(Pageable pageable) {
+        return articles.findAll(pageable).map(ArticleDto::of);
+    }
+
+    public ArticleDto creer(NouvelArticle n) {
+        Fournisseur fournisseur = fournisseurs.findById(n.fournisseurId())
+                .orElseThrow(() -> new Introuvable("Fournisseur inconnu"));
+
+        Article article = new Article(n.ref(), n.designation(), n.prix());
+        fournisseur.ajouterArticle(article);
+
+        Article enregistre = articles.save(article);
+        return of(enregistre);
+    }
+
+
 }

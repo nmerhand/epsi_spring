@@ -1,0 +1,26 @@
+info:
+  name: 4 - page articles
+  type: http
+  seq: 4
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/articles?page=0&size=3&sort=prix,desc"
+  params:
+    - name: page
+      value: "0"
+      type: query
+    - name: size
+      value: "3"
+      type: query
+    - name: sort
+      value: prix,desc
+      type: query
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

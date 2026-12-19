@@ -1,0 +1,4 @@
+name: url
+variables:
+  - name: baseUrl
+    value: http://localhost:8081

@@ -10,7 +10,7 @@ import java.math.BigDecimal;
 @RequestMapping("/api/devis")
 public class DevisController {
 
-    private  final DevisService devis;
+    private final DevisService devis;
     public DevisController(DevisService devis) {
         this.devis = devis;
     }
