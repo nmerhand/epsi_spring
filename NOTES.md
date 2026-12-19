@@ -320,3 +320,83 @@ Parameter 0 of constructor in org.sebsy.compta.devis.DevisService required a sin
 	- sansRemise: defined in file [C:\EPSI\B3\Java\compta-api\target\classes\org\sebsy\compta\devis\remise\SansRemise.class]
 ```
 
+## QUESTIONS TP03
+
+> **Prédiction** : le cours a compté les requêtes de `parFournisseur(3L)`. Combien de requêtes SQL `tous()` envoie-t-il ? Écrivez le nombre et votre raisonnement.
+
+``tous()`` envoie 1 seule requête. 
+
+> Copiez les lignes `Hibernate: …`. Dites à quoi sert chacune, et ce qui fixe leur nombre dans votre base.
+
+
+```
+Hibernate: select a1_0.id,a1_0.actif,a1_0.designation,a1_0.id_fou,a1_0.prix,a1_0.ref from article a1_0 order by a1_0.ref  
+Hibernate: select f1_0.id,f1_0.rue,f1_0.code_postal,f1_0.ville,f1_0.nom from fournisseur f1_0 where f1_0.id=?  
+Hibernate: select f1_0.id,f1_0.rue,f1_0.code_postal,f1_0.ville,f1_0.nom from fournisseur f1_0 where f1_0.id=?  
+Hibernate: select f1_0.id,f1_0.rue,f1_0.code_postal,f1_0.ville,f1_0.nom from fournisseur f1_0 where f1_0.id=?
+```
+On a une requête pour les articles puis autant de requêtes qu'il y a de fournisseurs.
+
+## QUESTIONS TP04
+
+> **Prédiction** : écrivez le code attendu de chacune. Exécutez-les, puis notez le code obtenu
+
+| #   | Requête                                          | Code attendu | Code obtenu |
+| --- | ------------------------------------------------ | ------------ | ----------- |
+| 1   | `GET /api/fournisseurs/3/articles`               | 200          | 200         |
+| 2   | `GET /api/fournisseurs/99/articles`              | 404          | 404         |
+| 3   | `GET /api/articles/1`                            | 200          | 200         |
+| 4   | `GET /api/articles?page=0&size=3&sort=prix,desc` | 200          | 200         |
+| 5   | `POST /api/articles` (valide)                    | 201          | 201         |
+| 6   | `POST /api/articles` (ref vide)                  | 400          | 400         |
+
+`Location` du POST valide : `/api/articles/17`
+
+> 8. **Prédiction** : vous postez deux fois le même article. Quel code la seconde fois ? Exécutez, copiez le code et la ligne `Duplicate entry …` du journal.
+
+`500` -> La base refuse le doublon
+
+`403 Forbidden`
+`Duplicate entry 'D07' for key 'uq_article_ref'` 
+
+> Faites répondre `409` à ce cas, avant toute écriture en base, avec une exception `Conflit`. Rejouez et copiez la réponse.
+
+
+```json
+{
+  "timestamp": "2026-12-19T13:55:58.382Z",
+  "status": 409,
+  "error": "Conflict",
+  ...
+}
+```
+
+> que répondent `GET /data/fournisseurs/3` et `GET /api/articles/1` ? Exécutez, et copiez le code et le début de chaque réponse.
+
+**Prédiction** :
+- `GET /data/fournisseurs/3` : `200`
+- `GET /api/articles/1` : `200`
+
+**Résultat** :
+- `GET /data/fournisseurs/3` : `200` 
+- `GET /api/articles/1` : `200` 
+
+> Dans `NOTES.md`, listez ce que la réponse de `/data/fournisseurs/3` montre et que votre contrat `/api` ne montre pas. [...]
+
+**Ce que /data montre et pas /api** : adresse complète du fournisseur (rue, code postal, ville) -> tous les champs bruts des articles (ex. `actif`) -> les liens `_links` (`self`, et `fournisseur` dans chaque article). /api ne donne que le nom du fournisseur.
+
+**D'où viennent les articles** : Article n'est pas exporté -> pas de ressource, donc pas de lien -> Jackson sérialise la collection `Fournisseur.articles` en ligne, entière. Même raisonnement que la page, dans l'autre sens.
+
+**Pourquoi un lien `fournisseur` dans chaque article** : Fournisseur, lui, est exporté -> Data REST écrit un lien vers sa ressource au lieu de l'objet.
+
+**Pourquoi pas de `hibernateLazyInitializer`** : `fournisseur` est un proxy Hibernate -> écrit comme lien, donc le proxy n'est jamais sérialisé -> ses champs internes ne sortent pas.
+
+> Prédiction : quel code pour `DELETE /data/fournisseurs/4`, et pour un `PATCH` qui renomme le fournisseur 3 ? [...]
+
+**Prédiction** : DELETE 4 -> `409` (clé étrangère, il a des articles). PATCH 3 -> `204`. GET 4 ensuite -> `200` (pas supprimé).
+
+**Résultat** :
+- DELETE 4 -> `409`
+- PATCH 3 -> `204`
+- GET 4 -> `200`
+
