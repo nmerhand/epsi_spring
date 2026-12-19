@@ -58,6 +58,10 @@ public class CatalogueService {
         Fournisseur fournisseur = fournisseurs.findById(n.fournisseurId())
                 .orElseThrow(() -> new Introuvable("Fournisseur inconnu"));
 
+        if (articles.existsByRef(n.ref())) {
+            throw new Conflit("Un article de référence " + n.ref() + " existe déjà");
+        }
+
         Article article = new Article(n.ref(), n.designation(), n.prix());
         fournisseur.ajouterArticle(article);
 
