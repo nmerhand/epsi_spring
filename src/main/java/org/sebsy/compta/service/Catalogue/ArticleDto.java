@@ -1,4 +1,4 @@
-package org.sebsy.compta.service;
+package org.sebsy.compta.service.Catalogue;
 
 import java.math.BigDecimal;
 import org.sebsy.compta.domain.Article;

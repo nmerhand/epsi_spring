@@ -1,9 +1,9 @@
 package org.sebsy.compta.web;
 
 import jakarta.validation.Valid;
-import org.sebsy.compta.service.ArticleDto;
-import org.sebsy.compta.service.CatalogueService;
-import org.sebsy.compta.service.NouvelArticle;
+import org.sebsy.compta.service.Catalogue.ArticleDto;
+import org.sebsy.compta.service.Catalogue.CatalogueService;
+import org.sebsy.compta.service.Catalogue.NouvelArticle;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;

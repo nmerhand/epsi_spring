@@ -1,7 +1,6 @@
 package org.sebsy.compta;
 
-import org.sebsy.compta.repo.FournisseurRepository;
-import org.sebsy.compta.service.CatalogueService;
+import org.sebsy.compta.service.Catalogue.CatalogueService;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;

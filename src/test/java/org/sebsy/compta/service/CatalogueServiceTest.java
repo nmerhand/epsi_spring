@@ -6,6 +6,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import java.util.Comparator;
 import org.junit.jupiter.api.Test;
 import org.sebsy.compta.repo.ArticleRepository;
+import org.sebsy.compta.service.Catalogue.ArticleDto;
+import org.sebsy.compta.service.Catalogue.CatalogueService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.transaction.annotation.Transactional;
